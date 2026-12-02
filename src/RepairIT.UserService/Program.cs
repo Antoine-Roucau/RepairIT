@@ -8,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("UserDb")
     ?? throw new InvalidOperationException("ConnectionStrings:UserDb manquant dans appsettings.json");
 
-builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IUtilisateurService, UtilisateurService>();
 
 // echange des enums en string dans les json

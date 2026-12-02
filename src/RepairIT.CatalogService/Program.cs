@@ -7,7 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("CatalogDb")
     ?? throw new InvalidOperationException("ConnectionStrings:CatalogDb manquant dans appsettings.json");
 
-builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<CatalogDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IOrdinateurService, OrdinateurService>();
 
 
