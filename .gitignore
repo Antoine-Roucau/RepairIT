@@ -483,6 +483,3 @@ $RECYCLE.BIN/
 
 # JetBrains Rider
 .idea/
-
-# Bases SQLite locales
-*.db

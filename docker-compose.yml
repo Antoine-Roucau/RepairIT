@@ -20,7 +20,23 @@ services:
       - "8180:8080"
     volumes:
       - ./docker/keycloak/import:/opt/keycloak/data/import:ro
-
+  postgres:
+    image: postgres:17
+    container_name: repairit_postgres
+    environment:
+      POSTGRES_USER: repairit
+      POSTGRES_PASSWORD: repairit
+      POSTGRES_DB: repairit
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U repairit -d repairit" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   auth-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.AuthentificationService } }
     container_name: repairit_auth
@@ -33,26 +49,42 @@ services:
   user-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.UserService } }
     container_name: repairit_user
-    environment: *api-env
+    environment:
+      <<: *api-env
+      ConnectionStrings__UserDb: Host=postgres;Port=5432;Database=user_db;Username=repairit;Password=repairit
     ports: [ "5101:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   catalog-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.CatalogService } }
     container_name: repairit_catalog
-    environment: *api-env
+    environment:
+      <<: *api-env
+      ConnectionStrings__CatalogDb: Host=postgres;Port=5432;Database=catalog_db;Username=repairit;Password=repairit
     ports: [ "5102:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   customer-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.CustomerService } }
     container_name: repairit_customer
-    environment: *api-env
+    environment:
+      <<: *api-env
+      ConnectionStrings__CustomerDb: Host=postgres;Port=5432;Database=customer_db;Username=repairit;Password=repairit
     ports: [ "5103:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   repair-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.RepairService } }
     container_name: repairit_repair
-    environment: *api-env
+    environment:
+      <<: *api-env
+      ConnectionStrings__RepairDb: Host=postgres;Port=5432;Database=repair_db;Username=repairit;Password=repairit
     ports: [ "5104:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   sales-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.SalesService } }
@@ -80,3 +112,6 @@ services:
     container_name: repairit_client
     ports: [ "5000:5000" ]
     depends_on: [ gateway ]
+volumes:
+  postgres_data:
+  

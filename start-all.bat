@@ -1,5 +1,7 @@
 @echo off
 cd /d "%~dp0"
+REM PostgreSQL doit être prêt avant le démarrage des services
+docker compose up -d --wait postgres || (echo PostgreSQL ne demarre pas & pause & exit /b 1)
 
 dotnet build RepairIT.slnx || (echo Echec de la compilation & pause & exit /b 1)
 
