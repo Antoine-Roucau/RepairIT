@@ -1,22 +1,35 @@
+using Microsoft.EntityFrameworkCore;
+using RepairIT.SalesService.DB;
+using RepairIT.SalesService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("SalesDb")
+    ?? throw new InvalidOperationException("ConnectionStrings:SalesDb manquant dans appsettings.json");
+
+builder.Services.AddDbContext<SalesDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddScoped<IVenteService, VenteService>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Cree et init BD si besoin
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    app.MapOpenApi();
+    var context = scope.ServiceProvider.GetRequiredService<SalesDbContext>();
+    await SalesDbInitializer.InitialiserAsync(context, app.Logger);
 }
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Verif
 app.MapGet("/", () => "RepairIT.SalesService is running");
 
-app.Run();
+app.UseSwagger();
+app.UseSwaggerUI();
+
+await app.RunAsync();
