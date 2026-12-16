@@ -89,8 +89,12 @@ services:
   sales-service:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.SalesService } }
     container_name: repairit_sales
-    environment: *api-env
+    environment:
+      <<: *api-env
+      ConnectionStrings__SalesDb: Host=postgres;Port=5432;Database=sales_db;Username=repairit;Password=repairit
     ports: [ "5105:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   gateway:
     build: { context: ., dockerfile: docker/Dockerfile.api, args: { PROJECT: RepairIT.Gateway } }
@@ -114,4 +118,3 @@ services:
     depends_on: [ gateway ]
 volumes:
   postgres_data:
-  
