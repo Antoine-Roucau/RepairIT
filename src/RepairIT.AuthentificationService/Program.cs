@@ -19,4 +19,4 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/", () => "RepairIT.AuthentificationService is running");
 
-app.Run();
+await app.RunAsync();
