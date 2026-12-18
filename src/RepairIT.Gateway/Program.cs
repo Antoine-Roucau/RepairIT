@@ -24,4 +24,4 @@ app.MapReverseProxy();
 // Vérification que la Gateway tourne : http://localhost:5010/
 app.MapGet("/", () => "RepairIT.Gateway is running");
 
-app.Run();
+await app.RunAsync();

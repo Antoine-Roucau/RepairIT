@@ -8,6 +8,11 @@ public static class SalesDbInitializer
 {
     // prix des 5 ordinateurs de depart du CatalogService (index = OrdinateurId - 1)
     private static readonly decimal[] PrixOrdinateurs = [1299.99m, 1499.00m, 849.00m, 1599.00m, 499.99m];
+    private const int NombreVentes = 72;
+    private const int JoursEntreDeuxVentes = 5;
+    private const int NombreClients = 4;
+    private const int PremierGestionnaire = 2;
+    private const int DernierGestionnaire = 5;
 
     public static async Task InitialiserAsync(SalesDbContext context, ILogger logger, CancellationToken cancellationToken = default)
     {
@@ -26,30 +31,24 @@ public static class SalesDbInitializer
         logger.LogInformation("Ventes initialisées avec {Nombre} ventes", ventes.Length);
     }
 
-    // Ventes de depart reparties sur les 4 derniers mois (pour avoir des donnees dans le tableau de bord)
-    // ids des clients, ordinateurs et utilisateurs crees par les autres services
-    private static Vente[] VentesDeDepart() =>
-    [
-        NouvelleVente(joursAvant: 110, ordinateurId: 1, clientId: 1, utilisateurId: 2),
-        NouvelleVente(joursAvant: 102, ordinateurId: 5, clientId: 2, utilisateurId: 3, quantite: 2),
-        NouvelleVente(joursAvant: 95, ordinateurId: 3, clientId: 3, utilisateurId: 2),
-        NouvelleVente(joursAvant: 81, ordinateurId: 2, clientId: 4, utilisateurId: 4),
-        NouvelleVente(joursAvant: 74, ordinateurId: 5, clientId: 1, utilisateurId: 5),
-        NouvelleVente(joursAvant: 66, ordinateurId: 1, clientId: 2, utilisateurId: 3),
-        NouvelleVente(joursAvant: 58, ordinateurId: 4, clientId: 3, utilisateurId: 2),
-        NouvelleVente(joursAvant: 49, ordinateurId: 5, clientId: 4, utilisateurId: 4, quantite: 3),
-        NouvelleVente(joursAvant: 41, ordinateurId: 3, clientId: 1, utilisateurId: 5),
-        NouvelleVente(joursAvant: 33, ordinateurId: 1, clientId: 3, utilisateurId: 2),
-        NouvelleVente(joursAvant: 25, ordinateurId: 2, clientId: 2, utilisateurId: 3),
-        NouvelleVente(joursAvant: 18, ordinateurId: 5, clientId: 4, utilisateurId: 2),
-        NouvelleVente(joursAvant: 11, ordinateurId: 1, clientId: 1, utilisateurId: 4),
-        NouvelleVente(joursAvant: 6, ordinateurId: 3, clientId: 2, utilisateurId: 5, quantite: 2),
-        NouvelleVente(joursAvant: 2, ordinateurId: 4, clientId: 3, utilisateurId: 3)
-    ];
-
-    private static Vente NouvelleVente(int joursAvant, int ordinateurId, int clientId, int utilisateurId, int quantite = 1) => new()
+    private static Vente[] VentesDeDepart()
     {
-        DateVente = DateTime.UtcNow.AddDays(-joursAvant),
+        var aleatoire = new Random(42);
+        var maintenant = DateTime.UtcNow;
+
+        return Enumerable.Range(0, NombreVentes)
+            .Select(i => NouvelleVente(
+                date: maintenant.AddDays(-i * JoursEntreDeuxVentes),
+                ordinateurId: aleatoire.Next(1, PrixOrdinateurs.Length + 1),
+                clientId: aleatoire.Next(1, NombreClients + 1),
+                utilisateurId: aleatoire.Next(PremierGestionnaire, DernierGestionnaire + 1),
+                quantite: aleatoire.Next(1, 4)))
+            .ToArray();
+    }
+
+    private static Vente NouvelleVente(DateTime date, int ordinateurId, int clientId, int utilisateurId, int quantite) => new()
+    {
+        DateVente = date,
         OrdinateurId = ordinateurId,
         ClientId = clientId,
         UtilisateurId = utilisateurId,
